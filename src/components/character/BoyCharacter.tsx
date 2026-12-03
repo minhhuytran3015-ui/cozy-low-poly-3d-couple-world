@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import CharacterNameTag from './CharacterNameTag';
+import PhotoHead from './PhotoHead';
 import type { EmoteType } from '../../hooks/useMultiplayer';
 
 export interface CharacterTransformData {
@@ -112,9 +113,8 @@ export const BoyCharacter: React.FC<BoyCharacterProps> = ({
     }
   });
 
-  // Color palette for Boy (Sage / Teal cozy sweater, dark slate pants, warm skin, dark hair)
+  // Color palette for Boy (Sage / Teal cozy sweater, dark slate pants, warm skin)
   const skin = '#ffe9d9';
-  const hair = '#2c2523';
   const sweater = '#5c8075';
   const pants = '#2e3843';
   const shoes = '#faf7f2';
@@ -223,64 +223,10 @@ export const BoyCharacter: React.FC<BoyCharacterProps> = ({
         </group>
 
         {/* =========================================
-            HEAD (Pivot at neck y = 0.38)
+            HEAD (Pivot at neck y = 0.38) - Real Photo Sticker (Kiểu 2)
             ========================================= */}
         <group ref={headRef} position={[0, 0.38, 0]}>
-          {/* Head Base */}
-          <mesh position={[0, 0.26, 0]} castShadow>
-            <boxGeometry args={[0.48, 0.44, 0.42]} />
-            <meshStandardMaterial color={skin} roughness={0.55} />
-          </mesh>
-
-          {/* Hair Top/Back Volume */}
-          <mesh position={[0, 0.34, -0.03]} castShadow>
-            <boxGeometry args={[0.52, 0.32, 0.44]} />
-            <meshStandardMaterial color={hair} roughness={0.8} />
-          </mesh>
-          {/* Side-swept Front Bangs */}
-          <mesh position={[0.02, 0.43, 0.19]} rotation={[0.1, 0, -0.05]} castShadow>
-            <boxGeometry args={[0.48, 0.14, 0.1]} />
-            <meshStandardMaterial color={hair} roughness={0.8} />
-          </mesh>
-          {/* Hair Cowlick detail on top */}
-          <mesh position={[-0.06, 0.54, 0.05]} rotation={[0.3, 0.2, 0.3]}>
-            <coneGeometry args={[0.06, 0.12, 5]} />
-            <meshStandardMaterial color={hair} roughness={0.8} />
-          </mesh>
-
-          {/* Left Eye */}
-          <mesh position={[-0.12, 0.25, 0.215]}>
-            <sphereGeometry args={[0.04, 8, 8]} />
-            <meshBasicMaterial color="#1a120b" />
-          </mesh>
-          {/* Left Eye Highlight */}
-          <mesh position={[-0.105, 0.265, 0.245]}>
-            <sphereGeometry args={[0.014, 6, 6]} />
-            <meshBasicMaterial color="#ffffff" />
-          </mesh>
-
-          {/* Right Eye */}
-          <mesh position={[0.12, 0.25, 0.215]}>
-            <sphereGeometry args={[0.04, 8, 8]} />
-            <meshBasicMaterial color="#1a120b" />
-          </mesh>
-          {/* Right Eye Highlight */}
-          <mesh position={[0.135, 0.265, 0.245]}>
-            <sphereGeometry args={[0.014, 6, 6]} />
-            <meshBasicMaterial color="#ffffff" />
-          </mesh>
-
-          {/* Left Blush */}
-          <mesh position={[-0.16, 0.18, 0.212]}>
-            <circleGeometry args={[0.035, 8]} />
-            <meshBasicMaterial color="#ff9999" transparent opacity={0.55} />
-          </mesh>
-
-          {/* Right Blush */}
-          <mesh position={[0.16, 0.18, 0.212]}>
-            <circleGeometry args={[0.035, 8]} />
-            <meshBasicMaterial color="#ff9999" transparent opacity={0.55} />
-          </mesh>
+          <PhotoHead imageSrc="/characters/minh-huy-head.jpg" borderColor="#5c8075" />
         </group>
       </group>
     </group>

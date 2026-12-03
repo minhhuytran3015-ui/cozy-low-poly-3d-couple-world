@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import CharacterNameTag from './CharacterNameTag';
+import PhotoHead from './PhotoHead';
 import type { CharacterTransformData } from './BoyCharacter';
 import type { EmoteType } from '../../hooks/useMultiplayer';
 
@@ -106,13 +107,11 @@ export const GirlCharacter: React.FC<GirlCharacterProps> = ({
     }
   });
 
-  // Color palette for Girl (Soft pastel dusty rose sweater, cozy cream bottoms, chestnut hair)
+  // Color palette for Girl (Soft pastel dusty rose sweater, cozy cream bottoms)
   const skin = '#ffe9d9';
-  const hair = '#5c3722';
   const sweater = '#e29686';
   const bottoms = '#f4eae0';
   const shoes = '#c27668';
-  const ribbon = '#f28482';
 
   return (
     <group ref={rootGroupRef} name="girl-character">
@@ -218,93 +217,10 @@ export const GirlCharacter: React.FC<GirlCharacterProps> = ({
         </group>
 
         {/* =========================================
-            HEAD (Pivot at neck y = 0.38)
+            HEAD (Pivot at neck y = 0.38) - Real Photo Sticker (Kiểu 2)
             ========================================= */}
         <group ref={headRef} position={[0, 0.38, 0]}>
-          {/* Head Base */}
-          <mesh position={[0, 0.26, 0]} castShadow>
-            <boxGeometry args={[0.48, 0.44, 0.42]} />
-            <meshStandardMaterial color={skin} roughness={0.55} />
-          </mesh>
-
-          {/* Hair Base Volume */}
-          <mesh position={[0, 0.34, -0.03]} castShadow>
-            <boxGeometry args={[0.52, 0.32, 0.44]} />
-            <meshStandardMaterial color={hair} roughness={0.8} />
-          </mesh>
-          {/* Cute Straight Bangs */}
-          <mesh position={[0, 0.43, 0.19]} castShadow>
-            <boxGeometry args={[0.46, 0.14, 0.09]} />
-            <meshStandardMaterial color={hair} roughness={0.8} />
-          </mesh>
-          {/* Hair Strands framing face */}
-          <mesh position={[-0.24, 0.22, 0.14]} castShadow>
-            <boxGeometry args={[0.06, 0.24, 0.12]} />
-            <meshStandardMaterial color={hair} roughness={0.8} />
-          </mesh>
-          <mesh position={[0.24, 0.22, 0.14]} castShadow>
-            <boxGeometry args={[0.06, 0.24, 0.12]} />
-            <meshStandardMaterial color={hair} roughness={0.8} />
-          </mesh>
-
-          {/* Cute Twin Buns on the sides */}
-          <group position={[-0.28, 0.46, -0.06]}>
-            <mesh castShadow>
-              <sphereGeometry args={[0.13, 10, 10]} />
-              <meshStandardMaterial color={hair} roughness={0.8} />
-            </mesh>
-            {/* Cute Ribbon Clip */}
-            <mesh position={[0.06, 0.06, 0.08]} rotation={[0.2, 0.3, 0]}>
-              <boxGeometry args={[0.07, 0.05, 0.04]} />
-              <meshStandardMaterial color={ribbon} roughness={0.5} />
-            </mesh>
-          </group>
-
-          <group position={[0.28, 0.46, -0.06]}>
-            <mesh castShadow>
-              <sphereGeometry args={[0.13, 10, 10]} />
-              <meshStandardMaterial color={hair} roughness={0.8} />
-            </mesh>
-            {/* Cute Ribbon Clip */}
-            <mesh position={[-0.06, 0.06, 0.08]} rotation={[0.2, -0.3, 0]}>
-              <boxGeometry args={[0.07, 0.05, 0.04]} />
-              <meshStandardMaterial color={ribbon} roughness={0.5} />
-            </mesh>
-          </group>
-
-          {/* Left Eye */}
-          <mesh position={[-0.12, 0.25, 0.215]}>
-            <sphereGeometry args={[0.04, 8, 8]} />
-            <meshBasicMaterial color="#1a120b" />
-          </mesh>
-          {/* Left Eye Highlight */}
-          <mesh position={[-0.105, 0.265, 0.245]}>
-            <sphereGeometry args={[0.014, 6, 6]} />
-            <meshBasicMaterial color="#ffffff" />
-          </mesh>
-
-          {/* Right Eye */}
-          <mesh position={[0.12, 0.25, 0.215]}>
-            <sphereGeometry args={[0.04, 8, 8]} />
-            <meshBasicMaterial color="#1a120b" />
-          </mesh>
-          {/* Right Eye Highlight */}
-          <mesh position={[0.135, 0.265, 0.245]}>
-            <sphereGeometry args={[0.014, 6, 6]} />
-            <meshBasicMaterial color="#ffffff" />
-          </mesh>
-
-          {/* Left Blush */}
-          <mesh position={[-0.16, 0.18, 0.212]}>
-            <circleGeometry args={[0.038, 8]} />
-            <meshBasicMaterial color="#ff85a1" transparent opacity={0.6} />
-          </mesh>
-
-          {/* Right Blush */}
-          <mesh position={[0.16, 0.18, 0.212]}>
-            <circleGeometry args={[0.038, 8]} />
-            <meshBasicMaterial color="#ff85a1" transparent opacity={0.6} />
-          </mesh>
+          <PhotoHead imageSrc="/characters/ngoc-han-head.jpg" borderColor="#e07a5f" />
         </group>
       </group>
     </group>
