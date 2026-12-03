@@ -17,6 +17,13 @@ interface MultiplayerModalProps {
   onRetry: () => void;
   onLeaveRoom: () => void;
   onSwapRoles: () => void;
+  pushSupported?: boolean;
+  pushIosNonStandalone?: boolean;
+  pushSubscribed?: boolean;
+  pushBusy?: boolean;
+  pushFeedback?: string | null;
+  onTogglePush?: () => void;
+  onNotifyPartnerNow?: () => void;
 }
 
 const ROOM_INPUT_REGEX = /^[a-zA-Z0-9_-]{4,24}$/;
@@ -34,6 +41,13 @@ export const MultiplayerModal: React.FC<MultiplayerModalProps> = ({
   onRetry,
   onLeaveRoom,
   onSwapRoles,
+  pushSupported = false,
+  pushIosNonStandalone = false,
+  pushSubscribed = false,
+  pushBusy = false,
+  pushFeedback = null,
+  onTogglePush,
+  onNotifyPartnerNow,
 }) => {
   const [joinInput, setJoinInput] = useState('');
   const [copied, setCopied] = useState(false);
@@ -397,6 +411,83 @@ export const MultiplayerModal: React.FC<MultiplayerModalProps> = ({
               </button>
             </>
           )}
+
+          {/* Web Push Notification Section */}
+          <div
+            style={{
+              marginTop: '6px',
+              padding: '12px 14px',
+              borderRadius: '14px',
+              background: 'rgba(255, 248, 240, 0.85)',
+              border: '1px solid #ecdccf',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '8px',
+            }}
+          >
+            <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#5c4c42' }}>
+              🔔 Thông báo về điện thoại
+            </div>
+
+            {pushIosNonStandalone && (
+              <div style={{ fontSize: '0.76rem', color: '#8a6b52', lineHeight: 1.45 }}>
+                Trên iPhone, bấm <strong>Chia sẻ → Thêm vào Màn hình chính</strong> rồi mở lại từ
+                biểu tượng ngoài màn hình để bật thông báo.
+              </div>
+            )}
+
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              {onTogglePush && (
+                <button
+                  type="button"
+                  disabled={pushBusy || (!pushSupported && !pushIosNonStandalone)}
+                  onClick={onTogglePush}
+                  style={{
+                    flex: 1,
+                    minWidth: '140px',
+                    padding: '9px 12px',
+                    borderRadius: '11px',
+                    background: pushSubscribed ? '#e8f5ee' : '#ffffff',
+                    border: pushSubscribed ? '1.5px solid #2ecc71' : '1.5px solid #e3d5c8',
+                    color: pushSubscribed ? '#1e7e46' : '#4a3e37',
+                    fontWeight: 700,
+                    fontSize: '0.8rem',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {pushSubscribed ? '🔕 Đang bật (Nhấn để tắt)' : '🔔 Bật nhận thông báo'}
+                </button>
+              )}
+
+              {onNotifyPartnerNow && (
+                <button
+                  type="button"
+                  disabled={pushBusy}
+                  onClick={onNotifyPartnerNow}
+                  style={{
+                    flex: 1,
+                    minWidth: '140px',
+                    padding: '9px 12px',
+                    borderRadius: '11px',
+                    background: 'linear-gradient(135deg, #df9e82 0%, #c97f63 100%)',
+                    border: 'none',
+                    color: '#ffffff',
+                    fontWeight: 700,
+                    fontSize: '0.8rem',
+                    cursor: 'pointer',
+                  }}
+                >
+                  📣 Báo {partnerInfo.displayName} ngay
+                </button>
+              )}
+            </div>
+
+            {pushFeedback && (
+              <div style={{ fontSize: '0.76rem', color: '#7a5a44', fontWeight: 600 }}>
+                {pushFeedback}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>

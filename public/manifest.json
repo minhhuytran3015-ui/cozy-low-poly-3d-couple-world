@@ -1,0 +1,24 @@
+{
+  "name": "Hai Đứa Tụi Mình",
+  "short_name": "Tụi Mình",
+  "description": "Thế giới 3D lưu giữ kỷ niệm của Minh Huy và Ngọc Hân",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f3ed",
+  "theme_color": "#f7f3ed",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

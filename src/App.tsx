@@ -18,6 +18,7 @@ import type { GiftCaseItem } from './data/giftCases';
 import useKeyboardControls from './hooks/useKeyboardControls';
 import useDeviceMode from './hooks/useDeviceMode';
 import useMultiplayer from './hooks/useMultiplayer';
+import usePushNotifications from './hooks/usePushNotifications';
 
 export const App: React.FC = () => {
   const [hasEntered, setHasEntered] = useState<boolean>(false);
@@ -44,6 +45,8 @@ export const App: React.FC = () => {
     activeCharacter,
     onAssignCharacter: setActiveCharacter,
   });
+
+  const push = usePushNotifications({ activeCharacter });
 
   const isOverlayOpen = !!selectedMemory || !!selectedGift || isGalleryOpen || isMultiplayerOpen;
 
@@ -121,6 +124,7 @@ export const App: React.FC = () => {
 
   const handleEnterWorld = () => {
     setHasEntered(true);
+    void push.notifyPartner(multiplayer.roomCode, false);
   };
 
   return (
@@ -256,10 +260,29 @@ export const App: React.FC = () => {
         status={multiplayer.status}
         errorMsg={multiplayer.errorMsg}
         activeCharacter={activeCharacter}
-        onCreateRoom={multiplayer.createRoom}
+        onCreateRoom={(customCode) => {
+          const code = multiplayer.createRoom(customCode);
+          void push.notifyPartner(code, false);
+          return code;
+        }}
         onRetry={multiplayer.retryConnection}
         onLeaveRoom={multiplayer.leaveRoom}
         onSwapRoles={multiplayer.swapRoles}
+        pushSupported={push.isSupported}
+        pushIosNonStandalone={push.isIosNonStandalone}
+        pushSubscribed={push.isSubscribed}
+        pushBusy={push.busy}
+        pushFeedback={push.feedback}
+        onTogglePush={() => {
+          if (push.isSubscribed) {
+            void push.unsubscribe();
+          } else {
+            void push.subscribe();
+          }
+        }}
+        onNotifyPartnerNow={() => {
+          void push.notifyPartner(multiplayer.roomCode, true);
+        }}
       />
 
       {/* Memory Viewer Modal (Swipe / Arrow / Esc) */}
