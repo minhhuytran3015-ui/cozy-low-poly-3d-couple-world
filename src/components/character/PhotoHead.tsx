@@ -17,41 +17,49 @@ export const PhotoHead: React.FC<PhotoHeadProps> = ({
   borderColor,
   radius = 0.29,
 }) => {
-  const [texture, setTexture] = useState<THREE.CanvasTexture | null>(null);
+  const [texture, setTexture] = useState<THREE.Texture | null>(null);
 
   useEffect(() => {
     let mounted = true;
-    let createdTex: THREE.CanvasTexture | null = null;
+    let loadedTex: THREE.Texture | null = null;
+    const loader = new THREE.TextureLoader();
 
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => {
-      if (!mounted) return;
-      const size = 512;
-      const canvas = document.createElement('canvas');
-      canvas.width = size;
-      canvas.height = size;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-
-      // Center-crop to square so portrait/landscape photos never stretch
-      const minSide = Math.min(img.width, img.height);
-      const sx = (img.width - minSide) / 2;
-      const sy = (img.height - minSide) / 2;
-      ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-
-      const tex = new THREE.CanvasTexture(canvas);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.needsUpdate = true;
-      createdTex = tex;
-      setTexture(tex);
-    };
-    img.src = imageSrc;
+    loader.load(
+      imageSrc,
+      (tex) => {
+        if (!mounted) {
+          tex.dispose();
+          return;
+        }
+        tex.colorSpace = THREE.SRGBColorSpace;
+        const img = tex.image as HTMLImageElement | undefined;
+        if (img && img.width > 0 && img.height > 0) {
+          const aspect = img.width / img.height;
+          if (aspect < 1) {
+            // Portrait photo: crop vertically around the center
+            tex.repeat.set(1, aspect);
+            tex.offset.set(0, (1 - aspect) / 2);
+          } else if (aspect > 1) {
+            // Landscape photo: crop horizontally around the center
+            const inv = 1 / aspect;
+            tex.repeat.set(inv, 1);
+            tex.offset.set((1 - inv) / 2, 0);
+          }
+        }
+        tex.needsUpdate = true;
+        loadedTex = tex;
+        setTexture(tex);
+      },
+      undefined,
+      () => {
+        if (mounted) setTexture(null);
+      }
+    );
 
     return () => {
       mounted = false;
-      if (createdTex) {
-        createdTex.dispose();
+      if (loadedTex) {
+        loadedTex.dispose();
       }
     };
   }, [imageSrc]);
@@ -62,22 +70,32 @@ export const PhotoHead: React.FC<PhotoHeadProps> = ({
         {/* Outer colored frame ring */}
         <mesh position={[0, 0, -0.002]}>
           <circleGeometry args={[radius + 0.032, 36]} />
-          <meshBasicMaterial color={borderColor} side={THREE.DoubleSide} />
+          <meshBasicMaterial color={borderColor} side={THREE.DoubleSide} toneMapped={false} />
         </mesh>
 
         {/* Crisp white sticker border */}
         <mesh position={[0, 0, -0.001]}>
           <circleGeometry args={[radius + 0.016, 36]} />
-          <meshBasicMaterial color="#ffffff" side={THREE.DoubleSide} />
+          <meshBasicMaterial color="#ffffff" side={THREE.DoubleSide} toneMapped={false} />
         </mesh>
 
-        {/* Real photo face */}
-        <mesh position={[0, 0, 0.001]}>
+        {/* Real photo face (key forces shader recompile when texture arrives) */}
+        <mesh position={[0, 0, 0.002]}>
           <circleGeometry args={[radius, 36]} />
           {texture ? (
-            <meshBasicMaterial map={texture} side={THREE.DoubleSide} />
+            <meshBasicMaterial
+              key="photo-loaded"
+              map={texture}
+              side={THREE.DoubleSide}
+              toneMapped={false}
+            />
           ) : (
-            <meshBasicMaterial color="#ffe9d9" side={THREE.DoubleSide} />
+            <meshBasicMaterial
+              key="photo-loading"
+              color="#ffe9d9"
+              side={THREE.DoubleSide}
+              toneMapped={false}
+            />
           )}
         </mesh>
       </Billboard>
