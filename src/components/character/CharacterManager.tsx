@@ -17,6 +17,10 @@ import {
   MUSEUM_MAX_Z,
   MUSEUM_MIN_X,
   MUSEUM_MIN_Z,
+  POOL_CENTER_X,
+  POOL_CENTER_Z,
+  POOL_DEPTH,
+  POOL_WIDTH,
   ROOM1_HALF,
 } from '../../data/roomConfig';
 
@@ -340,6 +344,24 @@ export const CharacterManager: React.FC<CharacterManagerProps> = ({
       active.isMoving = false;
       active.isSprinting = false;
     }
+
+    // Gentle wading height inside the garden swimming pool
+    const isInPool = (x: number, z: number) =>
+      Math.abs(x - POOL_CENTER_X) < POOL_WIDTH / 2 - 0.1 &&
+      Math.abs(z - POOL_CENTER_Z) < POOL_DEPTH / 2 - 0.1;
+
+    const targetActiveY = isInPool(active.position.x, active.position.z) ? 0.012 : 0;
+    active.position.y = THREE.MathUtils.lerp(
+      active.position.y,
+      targetActiveY,
+      1 - Math.exp(-12 * delta)
+    );
+    const targetOtherY = isInPool(other.position.x, other.position.z) ? 0.012 : 0;
+    other.position.y = THREE.MathUtils.lerp(
+      other.position.y,
+      targetOtherY,
+      1 - Math.exp(-12 * delta)
+    );
 
     // Broadcast local character state to connected partner
     if (onSendLocalState) {

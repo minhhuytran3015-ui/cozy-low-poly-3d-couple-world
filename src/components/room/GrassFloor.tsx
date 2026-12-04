@@ -9,6 +9,10 @@ import {
   MUSEUM_MIN_X,
   MUSEUM_MIN_Z,
   MUSEUM_WIDTH,
+  POOL_CENTER_X,
+  POOL_CENTER_Z,
+  POOL_DEPTH,
+  POOL_WIDTH,
 } from '../../data/roomConfig';
 import { giftCases } from '../../data/giftCases';
 
@@ -74,6 +78,14 @@ export const GrassFloor: React.FC = () => {
 
       // Keep doorway threshold clear
       if (x < MUSEUM_MIN_X + 0.75 && Math.abs(z) < 1.0) continue;
+
+      // Keep swimming pool & stone deck rim clear of grass
+      if (
+        Math.abs(x - POOL_CENTER_X) < POOL_WIDTH / 2 + 0.36 &&
+        Math.abs(z - POOL_CENTER_Z) < POOL_DEPTH / 2 + 0.36
+      ) {
+        continue;
+      }
 
       // Keep grass clear directly underneath the 5 glass display pedestals
       let nearPedestal = false;

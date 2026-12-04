@@ -28,3 +28,8 @@ export const WALL_THICKNESS = 0.2;
 
 export const CHAR_MARGIN = 0.45;
 export const DOOR_PASS_HALF_Z = 0.52;
+
+export const POOL_CENTER_X = 13.4;
+export const POOL_CENTER_Z = -5.3;
+export const POOL_WIDTH = 4.2;
+export const POOL_DEPTH = 2.5;

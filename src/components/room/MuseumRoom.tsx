@@ -1,6 +1,7 @@
 import React from 'react';
 import GrassFloor from './GrassFloor';
 import GlassDisplayCase from './GlassDisplayCase';
+import SwimmingPool from './SwimmingPool';
 import { giftCases } from '../../data/giftCases';
 import type { GiftCaseItem } from '../../data/giftCases';
 import {
@@ -39,6 +40,9 @@ export const MuseumRoom: React.FC<MuseumRoomProps> = ({
     <group name="museum-gallery-room">
       {/* Lush Below-Knee Grass Floor & Stepping Stones */}
       <GrassFloor />
+
+      {/* Cozy Garden Swimming Pool */}
+      <SwimmingPool />
 
       {/* Warm Museum Lighting */}
       <pointLight
