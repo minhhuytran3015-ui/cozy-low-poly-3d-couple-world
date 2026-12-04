@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import CharacterNameTag from './CharacterNameTag';
 import PhotoHead from './PhotoHead';
+import { animateCharacterLimbs } from './characterAnim';
 import type { EmoteType } from '../../hooks/useMultiplayer';
 
 export interface CharacterTransformData {
@@ -10,6 +11,7 @@ export interface CharacterTransformData {
   rotation: number;
   isMoving: boolean;
   isSprinting: boolean;
+  isSwimming?: boolean;
 }
 
 interface BoyCharacterProps {
@@ -54,57 +56,20 @@ export const BoyCharacter: React.FC<BoyCharacterProps> = ({
     animState.current.currentRotation += diff * Math.min(1, delta * 12);
     rootGroupRef.current.rotation.y = animState.current.currentRotation;
 
-    // Procedural Animation
-    if (t.isMoving) {
-      const walkSpeed = t.isSprinting ? 14 : 9.5;
-      animState.current.walkCycle += delta * walkSpeed;
-      const cycle = animState.current.walkCycle;
-
-      // Leg swing (alternating)
-      const legAmplitude = t.isSprinting ? 0.75 : 0.55;
-      if (leftLegRef.current) leftLegRef.current.rotation.x = Math.sin(cycle) * legAmplitude;
-      if (rightLegRef.current) rightLegRef.current.rotation.x = -Math.sin(cycle) * legAmplitude;
-
-      // Arm swing (opposite to leg)
-      const armAmplitude = t.isSprinting ? 0.65 : 0.45;
-      if (leftArmRef.current) leftArmRef.current.rotation.x = -Math.sin(cycle) * armAmplitude;
-      if (rightArmRef.current) rightArmRef.current.rotation.x = Math.sin(cycle) * armAmplitude;
-
-      // Subtle vertical bobbing
-      if (bodyRef.current) {
-        bodyRef.current.position.y = 0.44 + Math.abs(Math.sin(cycle)) * 0.04;
-      }
-      if (headRef.current) {
-        headRef.current.rotation.z = Math.sin(cycle) * 0.04;
-      }
-    } else {
-      // Idle Animation: gentle breathing and relaxing limbs back to rest
-      animState.current.idleCycle += delta * 2.2;
-      const idle = animState.current.idleCycle;
-
-      const dampFactor = Math.min(1, delta * 8);
-      if (leftLegRef.current) {
-        leftLegRef.current.rotation.x = THREE.MathUtils.lerp(leftLegRef.current.rotation.x, 0, dampFactor);
-      }
-      if (rightLegRef.current) {
-        rightLegRef.current.rotation.x = THREE.MathUtils.lerp(rightLegRef.current.rotation.x, 0, dampFactor);
-      }
-      if (leftArmRef.current) {
-        leftArmRef.current.rotation.x = THREE.MathUtils.lerp(leftArmRef.current.rotation.x, 0, dampFactor);
-        leftArmRef.current.rotation.z = 0.12 + Math.sin(idle) * 0.02;
-      }
-      if (rightArmRef.current) {
-        rightArmRef.current.rotation.x = THREE.MathUtils.lerp(rightArmRef.current.rotation.x, 0, dampFactor);
-        rightArmRef.current.rotation.z = -0.12 - Math.sin(idle) * 0.02;
-      }
-      if (bodyRef.current) {
-        bodyRef.current.position.y = 0.44 + Math.sin(idle) * 0.015;
-      }
-      if (headRef.current) {
-        headRef.current.rotation.x = Math.sin(idle) * 0.025;
-        headRef.current.rotation.z = THREE.MathUtils.lerp(headRef.current.rotation.z, 0, dampFactor);
-      }
-    }
+    // Procedural Animation (walk / idle / swim)
+    animateCharacterLimbs(
+      {
+        body: bodyRef.current,
+        head: headRef.current,
+        leftLeg: leftLegRef.current,
+        rightLeg: rightLegRef.current,
+        leftArm: leftArmRef.current,
+        rightArm: rightArmRef.current,
+      },
+      animState.current,
+      t,
+      delta
+    );
 
     // Active floating marker animation
     if (indicatorRef.current && isActive) {

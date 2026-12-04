@@ -345,22 +345,28 @@ export const CharacterManager: React.FC<CharacterManagerProps> = ({
       active.isSprinting = false;
     }
 
-    // Gentle wading height inside the garden swimming pool
+    // Deep-water swimming physics when inside the garden swimming pool
     const isInPool = (x: number, z: number) =>
-      Math.abs(x - POOL_CENTER_X) < POOL_WIDTH / 2 - 0.1 &&
-      Math.abs(z - POOL_CENTER_Z) < POOL_DEPTH / 2 - 0.1;
+      Math.abs(x - POOL_CENTER_X) < POOL_WIDTH / 2 - 0.25 &&
+      Math.abs(z - POOL_CENTER_Z) < POOL_DEPTH / 2 - 0.25;
 
-    const targetActiveY = isInPool(active.position.x, active.position.z) ? 0.012 : 0;
+    const bob = Math.sin(performance.now() * 0.0026) * 0.025;
+    const activeSwimming = isInPool(active.position.x, active.position.z);
+    active.isSwimming = activeSwimming;
+    const targetActiveY = activeSwimming ? -0.52 + bob : 0;
     active.position.y = THREE.MathUtils.lerp(
       active.position.y,
       targetActiveY,
-      1 - Math.exp(-12 * delta)
+      1 - Math.exp(-10 * delta)
     );
-    const targetOtherY = isInPool(other.position.x, other.position.z) ? 0.012 : 0;
+
+    const otherSwimming = isInPool(other.position.x, other.position.z);
+    other.isSwimming = otherSwimming;
+    const targetOtherY = otherSwimming ? -0.52 - bob : 0;
     other.position.y = THREE.MathUtils.lerp(
       other.position.y,
       targetOtherY,
-      1 - Math.exp(-12 * delta)
+      1 - Math.exp(-10 * delta)
     );
 
     // Broadcast local character state to connected partner

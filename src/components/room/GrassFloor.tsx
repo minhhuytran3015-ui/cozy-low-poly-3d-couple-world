@@ -140,26 +140,57 @@ export const GrassFloor: React.FC = () => {
     if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
   }, [matrices, colors]);
 
+  const poolMinX = POOL_CENTER_X - POOL_WIDTH / 2;
+  const poolMaxX = POOL_CENTER_X + POOL_WIDTH / 2;
+  const poolMinZ = POOL_CENTER_Z - POOL_DEPTH / 2;
+  const poolMaxZ = POOL_CENTER_Z + POOL_DEPTH / 2;
+
+  const groundStrips: Array<{ cx: number; cz: number; w: number; d: number }> = [
+    // West of pool (full depth)
+    {
+      cx: (MUSEUM_MIN_X + poolMinX) / 2,
+      cz: MUSEUM_CENTER_Z,
+      w: poolMinX - MUSEUM_MIN_X,
+      d: MUSEUM_DEPTH,
+    },
+    // East of pool (full depth)
+    {
+      cx: (poolMaxX + MUSEUM_MAX_X) / 2,
+      cz: MUSEUM_CENTER_Z,
+      w: MUSEUM_MAX_X - poolMaxX,
+      d: MUSEUM_DEPTH,
+    },
+    // North of pool (between poolMinX and poolMaxX)
+    {
+      cx: POOL_CENTER_X,
+      cz: (MUSEUM_MIN_Z + poolMinZ) / 2,
+      w: POOL_WIDTH,
+      d: poolMinZ - MUSEUM_MIN_Z,
+    },
+    // South of pool (between poolMinX and poolMaxX)
+    {
+      cx: POOL_CENTER_X,
+      cz: (poolMaxZ + MUSEUM_MAX_Z) / 2,
+      w: POOL_WIDTH,
+      d: MUSEUM_MAX_Z - poolMaxZ,
+    },
+  ];
+
   return (
     <group name="museum-grass-floor">
-      {/* Rich Earthy Soil & Moss Base */}
-      <mesh
-        position={[MUSEUM_CENTER_X, -0.05, MUSEUM_CENTER_Z]}
-        receiveShadow
-      >
-        <boxGeometry args={[MUSEUM_WIDTH + 0.2, 0.1, MUSEUM_DEPTH + 0.2]} />
-        <meshStandardMaterial color="#584736" roughness={0.95} />
-      </mesh>
-
-      {/* Top Mossy Ground Layer */}
-      <mesh
-        position={[MUSEUM_CENTER_X, 0.002, MUSEUM_CENTER_Z]}
-        rotation={[-Math.PI / 2, 0, 0]}
-        receiveShadow
-      >
-        <planeGeometry args={[MUSEUM_WIDTH, MUSEUM_DEPTH]} />
-        <meshStandardMaterial color="#4b6f3d" roughness={0.92} />
-      </mesh>
+      {/* Rich Earthy Soil & Moss Base (4 strips surrounding the sunken pool) */}
+      {groundStrips.map((s, idx) => (
+        <React.Fragment key={`ground-strip-${idx}`}>
+          <mesh position={[s.cx, -0.05, s.cz]} receiveShadow>
+            <boxGeometry args={[s.w + 0.02, 0.1, s.d + 0.02]} />
+            <meshStandardMaterial color="#584736" roughness={0.95} />
+          </mesh>
+          <mesh position={[s.cx, 0.002, s.cz]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+            <planeGeometry args={[s.w, s.d]} />
+            <meshStandardMaterial color="#4b6f3d" roughness={0.92} />
+          </mesh>
+        </React.Fragment>
+      ))}
 
       {/* Decorative Garden Stepping Stones */}
       {STEPPING_STONES.map(([sx, sy, sz], idx) => (
